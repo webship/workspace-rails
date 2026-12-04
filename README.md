@@ -24,7 +24,11 @@ building and testing Rails apps — each listed in the workspace folder of its k
 - **On DDEV, in DDEV's own web container:** Ruby's programs, library and headers copied in from the official image
   (both are Debian 12; not the rest of `/usr/local`, where DDEV keeps its Node.js), the app started by a daemon, DDEV's
   router sending `https://<name>.ddev.site` to its port 3000. The testing stack runs in the same container, so the step
-  pack reaches the app's console there. **Elsewhere,** the runtime layer's generic stack on the Ruby image.
+  pack reaches the app's console there. The build tools the gems need come from Debian's own archive only: DDEV's
+  v1.24.7 web image also lists other archives, and PHP's (packages.sury.org) answers "is not signed" there, which fails
+  `apt-get update` (a matter of DDEV's image and that archive). Those lists are set aside for that one `apt-get` and put
+  back by a trap, even when it fails; signatures are checked as ever. **Elsewhere,** the runtime layer's generic stack
+  on the Ruby image.
 - **Development by default:** the app's own error pages, and the sign-in rate limit raised to 500 (a suite signs in
   more often than a person). **`--production`** precompiles its assets, runs its jobs in the server (Solid Queue in
   Puma) and keeps the framework's rate limit of 10: never raise it on a public site.
