@@ -189,9 +189,9 @@ function rails_memory() {
 # runtime layer's), so no secret is ever on a command line.   rails_ruby <project folder> < code
 function rails_ruby() {
   local project_path="$1" ;
-  # (A runtime's exec may colour its output, or end its lines with a carriage return: Podman's compose does. Taken off,
-  # so what the app printed reads as it was.)
-  ( cd "${project_path}" && ddev exec bash "${RAILS_IN_CONTAINER}/${RAILS_OWN}/rails-console.sh" ) | sed -E $'s/\x1b\\[[0-9;]*[A-Za-z]//g; s/\r$//' ;
+  # (A runtime's exec may colour its output, on either stream, or end its lines with a carriage return: Podman's compose
+  # does. Both streams, those taken off, so what the app printed reads as it was.)
+  ( cd "${project_path}" && ddev exec bash "${RAILS_IN_CONTAINER}/${RAILS_OWN}/rails-console.sh" ) 2>&1 | sed -E $'s/\x1b\\[[0-9;]*[A-Za-z]//g; s/\r$//' ;
   return "${PIPESTATUS[0]}" ;
 }
 

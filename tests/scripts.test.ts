@@ -264,7 +264,7 @@ test('Restore of a database of this app: copied into the live one with SQLite\'s
 
 test('the console\'s answer reads as the app printed it: a runtime\'s colour codes and carriage returns taken off', () => {
   const dir = tmp('console');
-  const r = bash(`ddev() { cat > /dev/null ; printf '\\033[0mbacked up storage/development.sqlite3\\r\\n\\033[1;32mrestored 2 users\\033[0m\\n' ; } ; echo 'puts 1' | rails_ruby ${dir}`);
+  const r = bash(`ddev() { cat > /dev/null ; printf '\\033[0m' >&2 ; printf 'backed up storage/development.sqlite3\\r\\n\\033[1;32mrestored 2 users\\033[0m\\n' ; } ; echo 'puts 1' | rails_ruby ${dir}`);
   assert.strictEqual(r.status, 0, r.stderr);
   assert.strictEqual(r.stdout, 'backed up storage/development.sqlite3\nrestored 2 users\n');
 });
