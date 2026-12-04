@@ -135,8 +135,12 @@ function rails_write_ddev_config() {
     echo "COPY --from=${RAILS_RUBY_IMAGE} /usr/local/lib/libruby.so.4.0.10 /usr/local/lib/libruby.so.4.0.10"
     echo "COPY --from=${RAILS_RUBY_IMAGE} /usr/local/lib/ruby/ /usr/local/lib/ruby/"
     echo "COPY --from=${RAILS_RUBY_IMAGE} /usr/local/include/ruby-4.0.0/ /usr/local/include/ruby-4.0.0/"
-    echo "RUN ln -sf libruby.so.4.0.10 /usr/local/lib/libruby.so.4.0 && ln -sf libruby.so.4.0 /usr/local/lib/libruby.so && ldconfig \\"
-    echo "  && apt-get update && apt-get install -y --no-install-recommends ${RAILS_BUILD_PACKAGES} && rm -rf /var/lib/apt/lists/*"
+    echo "RUN ln -sf libruby.so.4.0.10 /usr/local/lib/libruby.so.4.0 && ln -sf libruby.so.4.0 /usr/local/lib/libruby.so && ldconfig"
+    # The build tools from Debian's own archive only: DDEV's image lists other archives too (PHP's, MariaDB's, …), and
+    # one whose key has run out fails apt-get update. They are set aside for this one install, then put back.
+    echo "RUN mkdir -p /tmp/webship-apt && find /etc/apt/sources.list.d -type f ! -name debian.sources -exec mv {} /tmp/webship-apt/ \\; \\"
+    echo "  && apt-get update && apt-get install -y --no-install-recommends ${RAILS_BUILD_PACKAGES} ; rc=\$? ; \\"
+    echo "  mv /tmp/webship-apt/* /etc/apt/sources.list.d/ ; rm -rf /tmp/webship-apt /var/lib/apt/lists/* ; exit \$rc"
   } > "${project_path}/.ddev/web-build/Dockerfile.rails" ;
   {
     echo "# The Rails app in this project: Ruby in DDEV's web container (web-build/Dockerfile.rails), the app in ../${RAILS_SITE}/,"
