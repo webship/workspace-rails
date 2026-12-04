@@ -181,10 +181,13 @@ Feature: Notes
 
 | Runtime | The address | Proven with this builder |
 | --- | --- | --- |
-| DDEV (the default) | `https://<name>.ddev.site` | To be proven |
-| Docker Compose (`--runtime docker`) | `http://127.0.0.1:<port>` | To be proven |
-| Podman (`--runtime podman`) | `http://127.0.0.1:<port>` | To be proven |
-| Kubernetes (`--runtime kubernetes`) | `http://<node address>:<NodePort>` | To be proven |
+| DDEV (the default) | `https://<name>.ddev.site` | Yes: the step pack 7/7 (Secure cookies behind the router), the first feature 2/2, the testing hook, users, a backup restored, a stop and start (10.7 s, 22 s), the web container capped at 1 GB by `rt_memory` |
+| Docker Compose (`--runtime docker`) | `http://127.0.0.1:<port>` | Yes: the pack 7/7, users, a backup restored, a stop (0.5 s) and start; web 1 GB and mail 128 MB by `rt_memory`; the app's first start in 166 s, a peak of 735 MiB (its gems compiling) |
+| Podman (`--runtime podman`) | `http://127.0.0.1:<port>` | Yes: the same; a stop in 0.7 s; a peak of 692 MiB |
+| Kubernetes (`--runtime kubernetes`) | `http://<node address>:<NodePort>` | Yes (kind): the same; the pod limited to 1 GiB by `rt_memory`, before and after a stop (0.1 s) and start; a peak of 663 MiB |
+
+Each proof built 8.1.4.1 on core 1.0.60 (DDEV first on 1.0.59, then capped through `rt_memory` on 1.0.60). The suite of
+the step pack ran from this machine, its console through the runtime's own exec.
 
 Lando and Docksal are runtimes of the workspace too, not proven with this builder yet: it says so and stops, before
 anything is made.
