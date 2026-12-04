@@ -161,6 +161,16 @@ test('a new project on DDEV: Ruby from the official image into the web container
   assert.match(conf, /command: bash \/var\/www\/html\/\.webship-rails\/rails-start\.sh/);
   assert.match(conf, /container_port: 3000\n {4}http_port: 80\n {4}https_port: 443/);
   assert.match(r.calls, /ddev config --project-type=generic[\s\S]*ddev start -y\n[\s\S]*healthy /);
+  assert.match(r.calls, /^rt_memory web 1g$/m, 'DDEV\'s web container, where the app runs, capped through the core');
+  assert.doesNotMatch(r.calls, /^rt_memory mail/m, 'DDEV\'s mail catcher is in the web container');
+});
+
+test('an older Workspace, without the core\'s memory limit: said, before anything is made', () => {
+  const { root, scripts } = workspace('drupal');
+  const r = bash('unset -f rt_memory ; rails_build', { WORKSPACE_SCRIPTS: scripts, WORKSPACE_ROOT: root, doc_name: 'dev', PROJECT_NAME: 'rl6' });
+  assert.strictEqual(r.status, 1);
+  assert.match(r.stdout, /needs Webship Workspace 1\.0\.60 or newer/);
+  assert.doesNotMatch(r.calls, /ddev config/);
 });
 
 test('--production: the framework\'s rate limit kept (no 500), assets precompiled at the start', () => {
@@ -193,6 +203,7 @@ for (const rt of ['docker', 'podman']) {
     assert.ok(r.calls.includes(`rt_stack image ${RUBY}\n`));
     assert.match(r.calls, /^rt_web_build rails: RUN apt-get update && apt-get install -y --no-install-recommends build-essential git libyaml-dev pkg-config/m);
     assert.match(r.calls, /^rt_serve 3000 exec bash \.\/\.webship-rails\/rails-start\.sh$/m);
+    assert.match(r.calls, /^rt_memory web 1g\nrt_memory mail 128m$/m, 'the web container and the stack\'s mail catcher capped through the core');
     const env = fs.readFileSync(path.join(root, 'dev', 'rl5', '.webship-rails', 'env.sh'), 'utf8');
     assert.match(env, /^APP_HOST=127\.0\.0\.1:8600$/m);
     assert.match(env, /^APP_PROTOCOL=http$/m);

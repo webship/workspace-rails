@@ -48,6 +48,11 @@ readonly RAILS_SITE='site';
 readonly RAILS_VIEWER='webship-viewer@example.com';
 readonly RAILS_DB_EXTENSION='.sqlite3';
 readonly RAILS_RUNTIMES='ddev docker podman kubernetes';
+# The app's container is capped at this on every runtime, through the core's runtime layer (rt_memory, core 1.0.60):
+# DDEV's web container, where the app runs on DDEV, and the stack's web container elsewhere; a person's `memory:` in
+# core/config/plugin.rails.settings.yml wins. 1 GB: the app's first start compiles its gems' C extensions.
+readonly RAILS_MEMORY='1g';
+readonly RAILS_MAIL_MEMORY='128m';
 readonly RAILS_IN_CONTAINER='/var/www/html';
 # What the gems need to build (their C extensions), on the Ruby image and on DDEV's web image.
 readonly RAILS_BUILD_PACKAGES='build-essential git libyaml-dev pkg-config';
@@ -173,6 +178,13 @@ function rails_runtime_config() {
   rt_serve "${RAILS_PORT}" "$(rails_serve_line)" ;
 }
 
+# The memory limits of the app's containers (rt_memory, webship/workspace#1044): its web container on every runtime,
+# and the stack's mail catcher off DDEV (on DDEV it runs in the web container).
+function rails_memory() {
+  rt_memory web "${RAILS_MEMORY}" || return 1 ;
+  [ "${1:-ddev}" = ddev ] || rt_memory mail "${RAILS_MAIL_MEMORY}" ;
+}
+
 # Ruby run in the app, from this machine: the code read on the input, through the runtime's own exec (ddev exec, or the
 # runtime layer's), so no secret is ever on a command line.   rails_ruby <project folder> < code
 function rails_ruby() {
@@ -215,8 +227,8 @@ function rails_build() {
     *" ${runtime} "*) ;;
     *) echo "Rails builds on DDEV, Docker Compose, Podman and Kubernetes for now (--runtime ddev, docker, podman or kubernetes), not on ${runtime}: that runtime is not proven for it yet. Nothing was changed." ; exit 1 ;;
   esac
-  if ! declare -F export_project_db > /dev/null ; then
-    echo "The app's database is backed up and restored through the core's database hook: it needs Webship Workspace 1.0.42 or newer (webship/workspace#937). Update the workspace. Nothing was changed." ;
+  if ! declare -F export_project_db > /dev/null || ! declare -F rt_memory > /dev/null ; then
+    echo "The app's database goes through the core's database hook (webship/workspace#937) and its container is capped through the core's runtime layer (webship/workspace#1044): it needs Webship Workspace 1.0.60 or newer. Update the workspace. Nothing was changed." ;
     exit 1 ;
   fi
   if [ ${#PROJECT_NAME} -gt 40 ] || ! [[ "${PROJECT_NAME}" =~ ^[a-z0-9][a-z0-9-]*$ ]] ; then
@@ -243,6 +255,7 @@ function rails_build() {
     base_url="$(rails_url)" ; host="${base_url#*://}" ; protocol="${base_url%%://*}" ; smtp=mail ;
   fi
   rails_write_env "${project_path}" "${line}" "${env}" "${host}" "${protocol}" "${smtp}" || { echo "The Rails app's settings could not be written." ; exit 1 ; } ;
+  rails_memory "${runtime}" || { echo "The Rails app's memory limit could not be written through the runtime layer." ; exit 1 ; } ;
   base_url="$(rails_url)" ;
 
   if [ "${INSTALL}" == 'yes' ] ; then

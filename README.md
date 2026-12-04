@@ -34,16 +34,20 @@ building and testing Rails apps — each listed in the workspace folder of its k
   Puma) and keeps the framework's rate limit of 10: never raise it on a public site.
 - **Its secret_key_base** is made into `.webship-rails/secret_key_base` (0600), read by the app from that file, never on
   a command line.
-- **Memory:** on DDEV the app runs in the web container (DDEV caps no container itself); elsewhere the plugin does not
-  cap the container yet ([webship/workspace#1044](https://github.com/webship/workspace/issues/1044)). Measured on the
+- **Memory:** the app's container is capped at 1 GB on every runtime through the core's runtime layer (`rt_memory`,
+  core 1.0.60, [webship/workspace#1044](https://github.com/webship/workspace/issues/1044)): DDEV's web container, where
+  the app runs on DDEV, and the stack's web container elsewhere (its mail catcher at 128 MB). A person's `memory:` in
+  `core/config/plugin.rails.settings.yml` (`web=2g`, say) wins. The gems' C extensions compile at the app's first
+  start, not in an image: the app (and its `Gemfile.lock`) is made then, in the project, from rubygems.org. Measured on the
   step pack's demo (512 MB cap): 113 MiB idle, a peak of 217 MiB through its suite on 8.1 (266 MiB on 8.0). The app's
   first start compiles its gems' C extensions, one at a time (`BUNDLE_JOBS=1`, `MAKEFLAGS=-j1`): with Bundler's own
-  parallel jobs that went over a 512 MB container, so the proofs off DDEV capped the web container at 1 GB.
+  parallel jobs that went over a 512 MB container.
 - **Its database** (SQLite) is the plugin's to back up and restore: see [Its database](#its-database).
 
 The workspace is container-based (DDEV by default): a project is a row like any other, so the row menus the core draws
-(start, stop, launch, backup, restore, clone, remove, tests) work on it. It needs Webship Workspace 1.0.42 or newer,
-the core with the database hook (webship/workspace#937), and says so on an older one before it makes anything.
+(start, stop, launch, backup, restore, clone, remove, tests) work on it. It needs Webship Workspace 1.0.60 or newer,
+the core with the database hook (webship/workspace#937) and the memory limit (webship/workspace#1044), and says so on an
+older one before it makes anything.
 
 ## Licence of the framework
 

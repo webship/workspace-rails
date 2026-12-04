@@ -12,3 +12,4 @@ ddev() {
   [ "$1" = start ] && [ "${FAIL:-}" = start ] && return 1 ;
   return 0 ;
 }
+rt_memory() { echo "rt_memory $*" >> "${LOG}" ; }
