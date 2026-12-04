@@ -106,6 +106,10 @@ function rails_write_env() {
       echo "BUNDLE_PATH=${RAILS_IN_CONTAINER}/${RAILS_OWN}/gems"
       echo "BUNDLE_APP_CONFIG=${RAILS_IN_CONTAINER}/${RAILS_OWN}/bundle"
       echo "HOME=${RAILS_IN_CONTAINER}/${RAILS_OWN}/home"
+      # The gems' C extensions compiled one at a time: at the app's first start several compilers beside Bundler's
+      # Ruby went over a 512 MB container.
+      echo "BUNDLE_JOBS=1"
+      echo "MAKEFLAGS=-j1"
       echo "PATH=${RAILS_IN_CONTAINER}/${RAILS_OWN}/gems/bin:/usr/local/bin:\${PATH}"
     } > "${own}/env.sh"
   ) ;

@@ -36,7 +36,9 @@ building and testing Rails apps — each listed in the workspace folder of its k
   a command line.
 - **Memory:** on DDEV the app runs in the web container (DDEV caps no container itself); elsewhere the plugin does not
   cap the container yet ([webship/workspace#1044](https://github.com/webship/workspace/issues/1044)). Measured on the
-  step pack's demo (512 MB cap): 113 MiB idle, a peak of 217 MiB through its suite on 8.1 (266 MiB on 8.0).
+  step pack's demo (512 MB cap): 113 MiB idle, a peak of 217 MiB through its suite on 8.1 (266 MiB on 8.0). The app's
+  first start compiles its gems' C extensions, one at a time (`BUNDLE_JOBS=1`, `MAKEFLAGS=-j1`): with Bundler's own
+  parallel jobs that went over a 512 MB container, so the proofs off DDEV capped the web container at 1 GB.
 - **Its database** (SQLite) is the plugin's to back up and restore: see [Its database](#its-database).
 
 The workspace is container-based (DDEV by default): a project is a row like any other, so the row menus the core draws
