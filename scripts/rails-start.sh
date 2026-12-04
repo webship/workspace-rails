@@ -8,9 +8,13 @@ set -e
 cd /var/www/html
 set -a ; . ./.webship-rails/env.sh ; set +a
 mkdir -p "${GEM_HOME}" "${BUNDLE_APP_CONFIG}" "${HOME}"
+# Made in a folder of its own and moved into place only once whole: a make cut short (a network that drops) leaves no
+# half app for the next start to trust; the next start makes it again from nothing.
 if [ ! -f site/config/application.rb ] ; then
-  rm -rf site
-  bash ./.webship-rails/rails-demo-app.sh "${RAILS_LINE}" site
+  rm -rf site site.new
+  mkdir site.new
+  ( cd site.new && bash ../.webship-rails/rails-demo-app.sh "${RAILS_LINE}" notes )
+  mv site.new/notes site && rmdir site.new
 fi
 cd site
 if [ "${RAILS_ENV}" = production ] ; then
