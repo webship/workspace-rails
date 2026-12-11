@@ -146,8 +146,12 @@ The testing setup adds `@webship-js/rails-steps` ^2.0.0, its step definitions, t
 app's console (on DDEV `bash /var/www/html/.webship-rails/rails-console.sh` in the web container, where the suite runs;
 elsewhere `docker exec -i`, `podman exec -i` or `kubectl exec -i` from this machine), its mail catcher (DDEV's Mailpit,
 or the stack's), and its secret_key_base, read at the run from the project's file only to keep it out of the output
-(never written into `cucumber.js`). Off DDEV, the core's tests container cannot reach the app's console yet
-([webship/workspace#1056](https://github.com/webship/workspace/issues/1056)): run such a suite from this machine.
+(never written into `cucumber.js`). With Webship Workspace 1.0.70 or newer, the console is a command of the app
+([webship/workspace#1056](https://github.com/webship/workspace/issues/1056)): the setup declares it with
+`rt_test_command console`, and the suite reaches it as `node .webship/runtime/app-command.js console` on every runtime,
+from the core's tests container too, so `bash cmd-tools-testing.sh notes1 --run` runs it off DDEV as well. The Ruby the
+pack sends, a password included, travels on its input, never on a command line. An older core keeps the words above:
+run such a suite from this machine.
 
 A scenario reads:
 

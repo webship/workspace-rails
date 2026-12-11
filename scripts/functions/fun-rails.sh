@@ -379,11 +379,15 @@ function rails_import_db() {
 # ---------------------------------------------------------------------------------------------------------------------
 
 # The app's console for the step pack, as the words of a command, per runtime: on DDEV the suite runs in the web
-# container, where the app is; elsewhere from this machine, through the runtime's own exec (the core's tests container
-# cannot reach the app's yet: webship/workspace#1056).
+# container, where the app is; elsewhere from this machine, through the runtime's own exec. With a core that has the
+# commands of an app (webship/workspace#1056, core 1.0.70), the console is one of them, and the same words reach it on
+# every runtime, from the core's tests container too; the Ruby and any password travel on its input, never as words.
 function rails_console_words() {
   local project_path="$1" runtime="$2" name ; name="$(basename "${project_path}")" ;
   local script="${RAILS_IN_CONTAINER}/${RAILS_OWN}/rails-console.sh" ;
+  if declare -F rt_test_command > /dev/null && [ -f "${project_path}/.webship/test-commands/console.sh" ] ; then
+    printf '["node", ".webship/runtime/app-command.js", "console"]' ; return 0 ;
+  fi
   case "${runtime}" in
     ddev) printf '["bash", "%s"]' "${script}" ;;
     docker|podman) printf '["%s", "exec", "-i", "-u", "www-data", "%s-web-1", "bash", "%s"]' "${runtime}" "${name}" "${script}" ;;
@@ -404,6 +408,10 @@ function testing_configure_rails() {
   fi
   address="$(cd "${project_path}" && PROJECT_NAME="${PROJECT_NAME:-$(basename "${project_path}")}" rails_url)" ;
   runtime="$(cd "${project_path}" && rails_runtime)" ;
+  # The app's console as a command of the app (webship/workspace#1056), where the core has them.
+  if declare -F rt_test_command > /dev/null ; then
+    printf 'exec bash %s/%s/rails-console.sh\n' "${RAILS_IN_CONTAINER}" "${RAILS_OWN}" | rt_test_command console "${project_path}" || return 1 ;
+  fi
   console="$(rails_console_words "${project_path}" "${runtime}")" ;
   if [ "${runtime}" = ddev ] ; then mail="http://127.0.0.1:8025" ; else mail="$(cd "${project_path}" && rt_mail_url 2> /dev/null)" ; fi
   echo "Adding the step pack for Rails apps (${RAILS_STEPS_PACKAGE} ${RAILS_STEPS_VERSION}).";

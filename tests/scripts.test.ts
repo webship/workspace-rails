@@ -137,6 +137,21 @@ test('the app\'s console for the pack, per runtime: in the web container on DDEV
   assert.deepStrictEqual(words('kubernetes').slice(0, 6), ['kubectl', '--context', 'kind-webship', '-n', 'ws-rl1', 'exec']);
 });
 
+test('with a core that has the commands of an app (webship/workspace#1056), the console is one of them, the same words on every runtime', () => {
+  const root = tmp('cmd');
+  const dir = path.join(root, 'rl1');
+  fs.mkdirSync(path.join(dir, '.webship', 'test-commands'), { recursive: true });
+  // An older core: no rt_test_command, so the words stay the runtime's own, even with a declared console.
+  fs.writeFileSync(path.join(dir, '.webship', 'test-commands', 'console.sh'), 'exec bash /var/www/html/.webship-rails/rails-console.sh\n');
+  assert.deepStrictEqual(JSON.parse(bash(`rails_console_words ${dir} docker`).stdout)[0], 'docker');
+  // A core that has them: the app's command, on DDEV and off it.
+  const withCore = (rt: string) => JSON.parse(bash(`rt_test_command() { :; }\nrails_console_words ${dir} ${rt}`).stdout);
+  for (const rt of ['docker', 'kubernetes', 'ddev']) assert.deepStrictEqual(withCore(rt), ['node', '.webship/runtime/app-command.js', 'console'], rt);
+  // Not declared yet: the runtime's words.
+  fs.rmSync(path.join(dir, '.webship', 'test-commands', 'console.sh'));
+  assert.deepStrictEqual(JSON.parse(bash(`rt_test_command() { :; }\nrails_console_words ${dir} docker`).stdout)[0], 'docker');
+});
+
 test('a new project on DDEV: Ruby from the official image into the web container, its settings, a secret of its own (never shown), started and waited for', () => {
   const { root, scripts } = workspace('drupal');
   const r = bash(`${CONSOLE} rails_build`, { WORKSPACE_SCRIPTS: scripts, WORKSPACE_ROOT: root, doc_name: 'dev', PROJECT_NAME: 'rl2', INSTALL: 'yes', LINE: '8.0.5.2' });
