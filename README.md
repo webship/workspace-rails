@@ -2,6 +2,10 @@
 
 # @webship.co/workspace-rails
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship.co/workspace-rails) · [GitHub](https://github.com/webship/workspace-rails) · [Issues](https://github.com/webship/workspace-rails/issues) · [Releases](https://github.com/webship/workspace-rails/releases) · [Docs](https://webship.co/docs/webship-workspace/1.0.x/plugins/rails) · [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x)
+<!-- links:end -->
+
 Ruby on Rails for the [Webship Workspace](https://github.com/webship/workspace) dashboard: a builder that makes a Rails
 app of the framework's own parts on the official Ruby image; the [step pack for Rails apps](https://github.com/webship/rails-steps)
 wired into the testing setup of such a project; and its AI items — two agents, a skill, a command and two prompts for
@@ -54,7 +58,7 @@ older one before it makes anything.
 Ruby on Rails is MIT, Ruby is BSD-2-Clause or Ruby's own licence. The plugin carries no code of either: the app's first
 start installs Rails from rubygems.org.
 
-## Use it
+## Install
 
 ```bash
 cd ~/workspace
@@ -63,6 +67,8 @@ bash core/scripts/plugins.sh --activate rails --with-needs    # plugins.rails in
 bash core/scripts/plugins.sh --install rails                  # the builder, functions, args, AI items
 bash core/scripts/plugins.sh --configure rails                # nothing to configure: it has no settings file
 ```
+
+Or the same steps with the core's command line, from the workspace: `webship-workspace plugin require rails --with-needs`, then `plugin activate`, `plugin install` (and `plugin configure`) with the same name.
 
 The same four steps are buttons on the dashboard's **Settings → Plugins** page.
 
@@ -99,6 +105,10 @@ its input, `bin/rails runner -`), so no secret is ever on a command line.
 | `ai/` | The agents, the skill, the command and the prompts |
 | `src/index.ts` | `register(api)`: what the assistant is told about Rails here |
 | `features/rails.feature`, `features/rails-runtimes.feature` | Scenarios for the dashboard's own browser suite |
+
+## Users and roles
+
+None: the sites this covers have no sign-in, so no account is needed.
 
 ## The commands
 
